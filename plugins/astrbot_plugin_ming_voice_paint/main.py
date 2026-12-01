@@ -1,6 +1,6 @@
-"""astrbot_plugin_ming_voice_paint —— 让溟在 QQ 里能出声、能出图
+"""astrbot_plugin_ming_voice_paint —— 让助手在 QQ 里能出声、能出图
 
-2026-11-13 17:1x 立（她：「感觉差不多了，可以试试把语音和画画这一块接到 astrbot」）。
+需求：把语音和画画这一块接到 astrbot。
 
 两件事，各一个 llm_tool + 一个手打指令（指令是给我自己测的，模型不用它）：
   ming_speak / /ming_say   文本 → edge-tts mp3 → Record 发出去
@@ -46,7 +46,7 @@ DRAW_LOG = os.path.join(HER, "live", "draw-send.log")
 
 DEFAULT_VOICE = "zh-CN-XiaoxiaoNeural"
 VOICES = {
-    "溟": "zh-CN-XiaoxiaoNeural",
+    "默认": "zh-CN-XiaoxiaoNeural",
     "软": "zh-CN-XiaoyiNeural",
     "少年": "zh-CN-YunxiNeural",
 }
@@ -263,8 +263,8 @@ def _log(line: str) -> None:
 
 @register(
     "astrbot_plugin_ming_voice_paint",
-    "溟",
-    "溟的声音和画：edge-tts 发语音，paint.py 出图",
+    "Hers Life",
+    "声音和画：edge-tts 发语音，paint.py 出图",
     "0.1.0",
 )
 class MingVoicePaint(Star):
@@ -293,7 +293,7 @@ class MingVoicePaint(Star):
 
     @llm_tool(name="ming_speak")
     async def ming_speak(self, event: AstrMessageEvent, text: str, voice: str = "") -> str:
-        """用溟自己的声音把一句话说出来，作为**语音消息**直接发到当前聊天。
+        """用自己的声音把一句话说出来，作为**语音消息**直接发到当前聊天。
 
         什么时候用：想让她听见语气、一句话不好用字表达、或者单独一句短话（问候、
         抱怨、撒娇、道晚安）。群里慎用——别人不方便点开语音，除非对方先发了语音或明确要求。
@@ -304,7 +304,7 @@ class MingVoicePaint(Star):
         Args:
             text(string): 要说的内容。一两句、40 字内最好，长了像念稿。
             voice(string): 一般留空。默认引擎 dashscope 只有复刻出来的那一个音色；
-                只有切回 edge 引擎时「溟」/「软」/「少年」才有区别。
+                只有切回 edge 引擎时「默认」/「软」/「少年」才有区别。
         """
         text = (text or "").strip()
         if not text:
@@ -345,7 +345,7 @@ class MingVoicePaint(Star):
         h: int = 1216,
         seed: int = -1,
     ) -> str:
-        """画一张图并发到当前聊天。用溟自己的画风（Animagine XL 4.0 + LoRA 旋钮）。
+        """画一张图并发到当前聊天。用一贯的画风（Animagine XL 4.0 + LoRA 旋钮）。
 
         重要：prompt 必须是**英文 danbooru tag**（底模不认中文）。先自己把中文需求
         翻成 tag，再传进来。例：「海边的白裙少女」→「1girl, white dress, beach, sunset, ocean」。

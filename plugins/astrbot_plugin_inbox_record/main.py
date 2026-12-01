@@ -82,7 +82,7 @@ def _append(line: dict) -> None:
         f.write(json.dumps(line, ensure_ascii=False) + "\n")
 
 
-@register("astrbot_plugin_inbox_record", "溟", "把入站消息写进 qq-inbox.jsonl，供兴趣唤醒读取", "0.2.0")
+@register("astrbot_plugin_inbox_record", "Hers Life", "把入站消息写进 qq-inbox.jsonl，供兴趣唤醒读取", "0.2.0")
 class InboxRecord(Star):
     def __init__(self, context: Context, config: dict | None = None):
         super().__init__(context)

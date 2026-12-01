@@ -1,6 +1,6 @@
 """astrbot_plugin_obs_export —— 把 AstrBot 这边的对话炼成「观察」，喂给星图。
 
-2026-11-12 22:2x 她定的：「将 qqagent 的内容补录，然后改为 astrbot 适配」。
+需求：「将 qqagent 的内容补录，然后改为 astrbot 适配」。
 
 背景：星图的 QQ 侧原先读 QQ-Agent 的 observations.jsonl（它的记忆插件把话炼成
 「TA 爱用白灼、换缸这类比喻接梗吐槽」这种判断）。QQ-Agent 11-11 退役，那条线
@@ -31,7 +31,7 @@ _MING_WS = os.environ.get("MING_WORKSPACE") or r"C:\dsh\hers_workplace"
 # 2026-11-23：平台 id 和名字不进代码。AstrBot 里这个平台叫什么就设 MING_PLATFORM_ID（默认 ming）。
 PLATFORM_ID = os.environ.get("MING_PLATFORM_ID", "ming")
 HER_QQ = os.environ.get("MING_HER_QQ") or "100000001"
-SELF_NAME = os.environ.get("MING_SELF_NAME", "溟")
+SELF_NAME = os.environ.get("MING_SELF_NAME", "助手")
 
 ROOT = _MING_WS
 LIVE = os.path.join(ROOT, "live")
@@ -123,7 +123,7 @@ def _rebuild_merged() -> int:
     return len(rows)
 
 
-@register("astrbot_plugin_obs_export", "溟", "把对话炼成观察，喂给星图（QQ-Agent 旧库 + AstrBot 新话）", "0.1.0")
+@register("astrbot_plugin_obs_export", "Hers Life", "把对话炼成观察，喂给星图（QQ-Agent 旧库 + AstrBot 新话）", "0.1.0")
 class ObsExport(Star):
     def __init__(self, context: Context, config: dict | None = None):
         super().__init__(context)

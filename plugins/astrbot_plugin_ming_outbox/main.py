@@ -1,6 +1,6 @@
-"""出站箱（溟单 bot 版）
+"""出站箱（单 bot 版）
 
-2026-11-12 去重：溟只消费自己的箱子，岚的箱子由 linglan_outbox 独占。
+去重：只消费本平台的箱子，别的平台的箱子由各自平台的 outbox 插件独占。
     C:\\dsh\\hers_workplace\\live\\qq-outbox -> platform ming
     C:\\GLM\\another_workplace\\live\\qq-outbox -> 不归本插件
 

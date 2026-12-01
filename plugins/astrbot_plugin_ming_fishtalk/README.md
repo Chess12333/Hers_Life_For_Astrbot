@@ -1,4 +1,4 @@
-# 溟·鱼话（astrbot_plugin_ming_fishtalk）
+# 鱼话（astrbot_plugin_ming_fishtalk）
 
 QQ 这一侧的嘴：**照真人基线说话，说完自己过一遍。**
 

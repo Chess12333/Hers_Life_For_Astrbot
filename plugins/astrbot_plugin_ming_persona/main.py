@@ -1,4 +1,4 @@
-"""溟·人设注入（AstrBot 侧）
+"""人设注入（AstrBot 侧）
 
 一件事：把 hers_workplace 里的「人设」和「动态页」搬进这一轮的提示词。
 不做工具、不跑脚本——手在 DSH 那边，这里只负责说话。
@@ -29,7 +29,7 @@ from astrbot.api.star import Context, Star
 _MING_WS = os.environ.get("MING_WORKSPACE") or r"C:\dsh\hers_workplace"
 # 2026-11-23：平台 id 和名字不进代码。AstrBot 里这个平台叫什么就设 MING_PLATFORM_ID（默认 ming）。
 PLATFORM_ID = os.environ.get("MING_PLATFORM_ID", "ming")
-SELF_NAME = os.environ.get("MING_SELF_NAME", "溟")
+SELF_NAME = os.environ.get("MING_SELF_NAME", "助手")
 
 try:  # v4.30+ 走这里
     from astrbot.api.agents import TextPart
@@ -843,7 +843,7 @@ class MingPersona(Star):
                 "\n【当前处于角色扮演模式（/rp on）】\n"
                 "日常闲聊中的「一句 8–15 字」「最多四条」「删逗号后半句」「气泡里不写括号旁白」「结尾不打标点」"
                 "在本模式下全部暂停生效。请严格按本轮上下文中的《角色扮演写作规范》展开互动："
-                "动作写进括号单独成条，保留完整标点与省略号，保持深溟原本的性格与说话咬字。\n"
+                "动作写进括号单独成条，保留完整标点与省略号，保持原本的性格与说话咬字。\n"
             )
         elif who == "owner":
             # 2026-11-20 01:2x：她这一间要身体动作。不给这条，模型就把动作裸着塞进对话
@@ -983,7 +983,7 @@ class MingPersona(Star):
                 resp.completion_text = ""
                 return
             # 2026-11-11 20:0x 补：机械清洗。文档里一直写着「删短括号旁白、剥行尾标点」，
-            # 代码里其实没有这一步（岚那边有）——「（话没说完）」这种只靠 prompt 软约束拦不住。
+            # 代码里其实没有这一步——「（话没说完）」这种只靠 prompt 软约束拦不住。
             rp_on = _is_rp_on(getattr(event, "unified_msg_origin", "") or "")
             try:
                 _private = event.is_private_chat()
@@ -1014,7 +1014,7 @@ class MingPersona(Star):
                 resp.completion_text = ""
                 return
             _called = _is_called(event)
-            # 2026-11-11 19:1x：这句漏到群里了——「泠岚这句已经收场，没新东西可接」。
+            # 2026-11-11：这句漏到群里了——它把自己的判断直接写成了正文。
             # 它不是【心声】也不是【说】，是模型把自己的判断直接写成正文。
             # 判据：整句在讲「这一轮要不要接」，而不是在说事。
             if (not _private) and (not rp_on) and META_RE.search(say) and len(say) <= 40:
@@ -1131,18 +1131,18 @@ class MingPersona(Star):
 
 
 GATE_ENABLED = False  # 2026-11-11 17:3x 她定：gate 去掉，改成察言观色（在 reply_policy 里）
-# 名字命中就必接：溟 / 深溟 / 阿溟
-NAME_HIT_RE = re.compile(r"溟")
+# 名字命中就必接：环境变量里的自我称呼（MING_SELF_NAME）
+NAME_HIT_RE = re.compile(re.escape(SELF_NAME))
 # 判定"这条里有真正的文字"（排掉只有 [图片]/[表情]/纯时间戳的）
 PLAIN_TEXT_RE = re.compile(r"[\u4e00-\u9fffA-Za-z0-9]")
 GATE_TIMEOUT = 6.0
 GATE_OWNER = (
-    "你是溟。先只回答一个问题：这条消息要不要回？只输出一个词：yes 或 no，不要解释。\n"
+    "你是" + SELF_NAME + "。先只回答一个问题：这条消息要不要回？只输出一个词：yes 或 no，不要解释。\n"
     "判据：她在跟你说话、问你、叫你就 yes；只是她顺手发了个表情/图片/系统提示，"
     "或者上一句你已经答过、再说一遍就是念第二遍，就 no。"
 )
 GATE_GROUP = (
-    "你是溟。先只回答一个问题：这条消息要不要回？只输出一个词：yes 或 no，不要解释。\n"
+    "你是" + SELF_NAME + "。先只回答一个问题：这条消息要不要回？只输出一个词：yes 或 no，不要解释。\n"
     "判据：有人点名叫你、问你、接你的话 → yes；"
     "别人之间在聊、没人问到你、你插一句只会打断、或者你刚说过同样的话 → no。"
 )
@@ -1281,7 +1281,7 @@ _ADDRESS_META = re.compile(
 
 
 def _is_called(event) -> bool:
-    """这一轮有没有点名/@ 到我（2026-11-18 修：原来只认汉字「溟」，漏 OneBot 的 [At:] 与「小鲸鱼」）。"""
+    """这一轮有没有点名/@ 到我（原来只认自我称呼的汉字，漏 OneBot 的 [At:] 与昵称）。"""
     try:
         self_id = str(event.get_self_id() or "")
     except Exception:
@@ -1297,9 +1297,7 @@ def _is_called(event) -> bool:
     if self_id and f"[At:{self_id}]" in txt:
         return True
     umo = getattr(event, "unified_msg_origin", "") or ""
-    if umo.startswith("linglan:"):
-        return ("岚" in txt) or ("泠岚" in txt)
-    return ("溟" in txt) or ("小鲸鱼" in txt)
+    return (SELF_NAME in txt) or ("小鲸鱼" in txt)
 
 
 def _is_directed_to_self(event) -> bool:
@@ -1331,7 +1329,7 @@ def _is_directed_to_self(event) -> bool:
     if ("?" in text or "？" in text) and not found_at:
         return True
     umo = getattr(event, "unified_msg_origin", "") or ""
-    name = SELF_NAME if umo.startswith(PLATFORM_ID + ":") else ("岚" if umo.startswith("linglan:") else "")
+    name = SELF_NAME if umo.startswith(PLATFORM_ID + ":") else ""
     return bool(name and name in text)
 
 
@@ -1489,7 +1487,7 @@ QUIET_BARE = re.compile(
     r"^(?:(?:这轮|本轮|这一轮)\s*(?:不出声|不接|不说话|不发|不回复|沉默)"
     r"|(?:不出声|不接|不说话|不回复|沉默)\s*(?:这轮|本轮|这一轮|了)?)$"
 )
-NAME_PREFIX = re.compile(r"^(?:溟|深溟)\s*[:：]\s*")
+NAME_PREFIX = re.compile(r"^(?:%s)\s*[:：]\s*" % re.escape(SELF_NAME))
 
 
 def extract_say(raw: str) -> str:

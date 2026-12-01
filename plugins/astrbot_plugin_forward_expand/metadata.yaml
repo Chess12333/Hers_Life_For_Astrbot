@@ -11,7 +11,7 @@ desc: |
 
   协议端实测：SnowLuma 2.3.3-node，get_forward_msg 可用，但内层 id 有时效，必须当场展开。
 version: 0.1.0
-author: 溟
+author: Hers Life
 astrbot_version: ">=4.16,<5"
 support_platforms:
   - aiocqhttp

@@ -1,6 +1,6 @@
-"""溟 · 角色扮演必读闸（AstrBot 侧）
+"""角色扮演必读闸（AstrBot 侧）
 
-2026-11-18 02:5x 立（她：「启用后必读先读」）。
+需求：角色扮演「启用后必读先读」。
 
 背景：角色扮演的写作规范现在是一份 AstrBot skill
 （C:/dsh/astrbot/data/skills/roleplay/SKILL.md，整份，不拆页）。
@@ -90,7 +90,7 @@ def _read_skill() -> str:
 
 @register(
     "astrbot_plugin_ming_roleplay_gate",
-    "溟",
+    "Hers Life",
     "角色扮演启用后第一轮把规范全文整份读进来（不拆页），之后只留路径提示。",
     "0.1.0",
 )

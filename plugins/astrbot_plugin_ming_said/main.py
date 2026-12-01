@@ -1,7 +1,7 @@
-"""溟·出站记账（astrbot_plugin_ming_said）
+"""出站记账（astrbot_plugin_ming_said）
 
-2026-11-23 05:5x 立。起因：网页这边读得到自己主动起的话（proactive 的账、
-group-talk-log），读不到被动回的话——那部分只活在 QQ 的气泡里，过了就没了。
+起因：本机读得到主动起的话（proactive 的账、group-talk-log），
+读不到被动回的话——那部分只活在 QQ 的气泡里，过了就没了。
 
 只做一件事：出站前（on_decorating_result）把这一句落到
 live/qq-said.jsonl。不改内容、不拦、不重发。写失败只记一行日志，
@@ -38,7 +38,7 @@ def _text(event) -> str:
     return " ".join(parts).strip()
 
 
-@register("astrbot_plugin_ming_said", "溟", "出站前把我说的话记一行，不改内容", "0.1.0")
+@register("astrbot_plugin_ming_said", "Hers Life", "出站前把我说的话记一行，不改内容", "0.1.0")
 class MingSaid(Star):
     def __init__(self, context: Context):
         super().__init__(context)

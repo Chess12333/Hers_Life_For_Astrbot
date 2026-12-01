@@ -1,4 +1,4 @@
-"""溟·DSH（ACP）
+"""DSH（ACP）
 
 ACP = Agent Client Protocol，DSH 自己提供的自动化接口：
     dsh --profile acp  →  stdin/stdout 上跑 JSON-RPC

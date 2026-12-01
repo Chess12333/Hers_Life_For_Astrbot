@@ -46,7 +46,7 @@ _MING_WS = os.environ.get("MING_WORKSPACE") or r"C:\dsh\hers_workplace"
 - `obs_export`：`get_using_provider(f"{PLATFORM_ID}:FriendMessage:...)"`
 - `ming_sendfile`：caption 的 umo 前缀
 - `reply_policy` / `ming_persona`：`umo.startswith(PLATFORM_ID + ":")` → 返回 `SELF_NAME`
-- `MING_PLATFORM_ID` 默认 `ming`，`MING_SELF_NAME` 默认「溟」——你那台设成 `snowluma` / 「鲸鲸」即可。
+- `MING_PLATFORM_ID` 默认 `ming`，`MING_SELF_NAME` 默认「助手」——想用别的称呼就设它（例如 `snowluma`）。
 - 额外加一条保险：`ming_voice` 的白名单如果全是别的平台的 umo，会 **warning 一次**说清原因
   （以前是静默不发语音，谁都查不出来）。
 
@@ -76,7 +76,7 @@ _MING_WS = os.environ.get("MING_WORKSPACE") or r"C:\dsh\hers_workplace"
 ```
 MING_WORKSPACE=D:\DSH\SOME_FISH
 MING_PLATFORM_ID=snowluma
-MING_SELF_NAME=鲸鲸
+MING_SELF_NAME=<你的称呼>
 MING_HER_QQ=<你的号>
 MING_GROUPS=（有群再填）
 ```

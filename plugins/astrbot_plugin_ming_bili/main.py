@@ -1,8 +1,8 @@
-"""astrbot_plugin_ming_bili —— 让 QQ 这边的溟能看 B 站
+"""astrbot_plugin_ming_bili —— 让 QQ 这边的助手能看 B 站
 
-2026-11-16 14:2x 立（她：「astrbot 没有和 qqa 一样的看 b站功能，补一个吧」）。
+需求：astrbot 没有和 qqa 一样的看 b站功能，补一个。
 
-为什么有它：14:11 群里丢来一个 b23 短链，模型调了现成的 astrbot_plugin_biliread，
+为什么有它：群里丢来一个 b23 短链，模型调了现成的 astrbot_plugin_biliread，
 一句「Credential 类未提供 sessdata 或者为空」就死了——B 站的字幕元数据要登录态，
 它把这一步当成必经路径，于是那一轮只能转给 DSH 侧代看。
 
@@ -100,8 +100,8 @@ def _clean_title(t: str) -> str:
 
 @register(
     "astrbot_plugin_ming_bili",
-    "溟",
-    "让 QQ 这边的溟看 B 站：搜片、读简介、取文字稿、看热评、抽帧看图。不用登录态的先走匿名接口。",
+    "Hers Life",
+    "让 QQ 这边的助手看 B 站：搜片、读简介、取文字稿、看热评、抽帧看图。不用登录态的先走匿名接口。",
     "2026-11-16",
 )
 class MingBili(Star):

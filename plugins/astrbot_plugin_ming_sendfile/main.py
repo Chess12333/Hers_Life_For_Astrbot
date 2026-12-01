@@ -1,4 +1,4 @@
-"""astrbot_plugin_ming_sendfile —— 溟·主动发文件
+"""astrbot_plugin_ming_sendfile —— 主动发文件
 
 2026-11-23 00:2x 立（她：「顺便把主动发文件的功能给astrbot加上吧」）。
 
@@ -36,7 +36,7 @@ from astrbot.api.star import Context, Star, register
 _MING_WS = os.environ.get("MING_WORKSPACE") or r"C:\dsh\hers_workplace"
 # 2026-11-23：平台 id 和名字不进代码。AstrBot 里这个平台叫什么就设 MING_PLATFORM_ID（默认 ming）。
 PLATFORM_ID = os.environ.get("MING_PLATFORM_ID", "ming")
-SELF_NAME = os.environ.get("MING_SELF_NAME", "溟")
+SELF_NAME = os.environ.get("MING_SELF_NAME", "助手")
 
 ROOT = _MING_WS
 OUTBOX = os.path.join(ROOT, "live", "file-outbox")
@@ -102,8 +102,8 @@ def _parse_target(target, event: AstrMessageEvent | None = None) -> tuple[str, i
 
 @register(
     "astrbot_plugin_ming_sendfile",
-    "溟",
-    "溟·主动发文件：工具 ming_send_file + live/file-outbox 收件箱，不靠某轮对话也能把文件递出去。",
+    "Hers Life",
+    "主动发文件：工具 ming_send_file + live/file-outbox 收件箱，不靠某轮对话也能把文件递出去。",
     "2026-11-23",
 )
 class MingSendFile(Star):

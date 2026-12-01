@@ -1,4 +1,4 @@
-"""溟·记忆（AstrBot 侧）
+"""记忆（AstrBot 侧）
 
 2026-11-11 21:4x 立。旧壳 QQ-Agent 有 11 个 `memory_*` 工具，换壳之后一个都没搬过来——
 模型能在群里说「我记一下」，其实什么都没写；能说「我查查」，其实没地方查。
@@ -6,7 +6,7 @@
 
 存储直接用 DSH 侧那一份（`~/.dsh/memory/notes/`），不另起炉灶：
 网页那边写的归档，QQ 这边立刻读得到；QQ 这边写的，网页那边也看得见。
-一个溟，一份记忆。
+一份记忆，两边共用。
 
 文件格式照 DSH 记忆插件的规矩（frontmatter + 正文），否则两边互相认不出：
 
@@ -290,7 +290,7 @@ class MingMemory(Star):
     async def memory_search(
         self, event: AstrMessageEvent, keyword: str, limit: int = 5
     ) -> str:
-        """在溟自己的归档记忆里按关键词找（标题/标签/正文）。遇到「这件事我记过没有」「之前那个坑怎么修的」就用它，别答不记得。
+        """在自己的归档记忆里按关键词找（标题/标签/正文）。遇到「这件事我记过没有」「之前那个坑怎么修的」就用它，别答不记得。
 
         Args:
             keyword(string): 关键词，一到两个词，别用整句
@@ -669,7 +669,7 @@ class MingMemory(Star):
         不用等他问。
 
         Args:
-            who(string): 记谁——名字（她 / 群友B / 泠岚 / 群友C）或 QQ 号；默认她
+            who(string): 记谁——名字（她 / 群友B / 群友C）或 QQ 号；默认她
             text(string): 要记的那一句
         """
         name = (who or "她").strip()

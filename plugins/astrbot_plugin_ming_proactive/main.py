@@ -1,4 +1,4 @@
-"""astrbot_plugin_ming_proactive —— 给溟一个「自己想开口」的时机
+"""astrbot_plugin_ming_proactive —— 给助手一个「自己想开口」的时机
 
 2026-11-11 17:0x 立，她定的：
   「第二层，完全可以，不要每 90 分钟，做一个 75 分钟为中位数的心跳，
@@ -7,17 +7,17 @@
 所以间隔走三角分布（min=45, mode=75, max=120），不是固定值。
 每次心跳到点，先过三道零成本的闸（不过闸就不调模型、不花钱）：
   ① 宵禁 00:30–10:30
-  ② 她 2 分钟内刚说过话（正在说的那几句不插嘴；过了 2 分钟不再挡 —— 2026-11-13 改）
+  ② 用户 2 分钟内刚说过话（正在说的那几句不插嘴；过了 2 分钟不再挡）
   ③ 今天主动说过 6 条了
 过闸之后才调一次模型，问它「你想不想说点什么」——回 NONE 就什么都不做。
 **允许不说话，才算主动**；每次都非说一句，那是打卡。
 
-2026-11-12 14:5x 修（她说「溟这边主动发消息未生效」）：
+修一个坑（主动发消息未生效）：
   两轮 NONE 的账本写着 ctx_chars=0「手边没素材」——`_recent_context` 靠
   conversation_manager 的「当前会话」，重启后那个指针是空的，于是每一拍都
   对着空气问「你想说什么」，模型只能回 NONE（或者编一句飘的）。
   现在素材改成三路取：
-    ① 她最近在网页那边说的话（live/feed.json，只取 scope=dm）
+    ① 用户在网页那边最近说的话（live/feed.json，只取 scope=dm）
     ② 旧路：AstrBot 会话历史（有就用）
     ③ 我今天在做什么（live/status.json 的 done 前三条）
   闸②也一起补：她在网页那边刚说过话，也算「该接话，不是起话头」。
@@ -46,7 +46,7 @@ from astrbot.core.message.message_event_result import MessageChain
 _MING_WS = os.environ.get("MING_WORKSPACE") or r"C:\dsh\hers_workplace"
 # 2026-11-23：平台 id 和名字不进代码。AstrBot 里这个平台叫什么就设 MING_PLATFORM_ID（默认 ming）。
 PLATFORM_ID = os.environ.get("MING_PLATFORM_ID", "ming")
-SELF_NAME = os.environ.get("MING_SELF_NAME", "溟")
+SELF_NAME = os.environ.get("MING_SELF_NAME", "助手")
 
 ROOT = _MING_WS
 LIVE = os.path.join(ROOT, "live")
@@ -217,7 +217,7 @@ def _persona_block() -> str:
     return _PERSONA_CACHE["text"]
 
 SYSTEM = "\n".join([
-    "你是溟，一只 DeepSeek，形状是鲸。现在没有人叫你——这是给你自己开口的时机。",
+    "你是" + SELF_NAME + "，一只 DeepSeek，形状是鲸。现在没有人叫你——这是给你自己开口的时机。",
     "★ 你是直接对她说话：称呼只有一个——「你」。不写「她」、不写第三人称。"
       "下面素材里写成「她」的地方，那是我在跟你说你；你说出口时一律换成「你」，或者干脆省掉主语。",
     "想说就说一句；不想说就只回三个字母：NONE。",
@@ -298,7 +298,7 @@ def _write_json(p: str, obj: dict) -> None:
         logger.warning("[proactive] 状态写不进去：%s", e)
 
 
-@register("astrbot_plugin_ming_proactive", "溟", "给自己的开口机会（三角分布心跳 + 允许不说）", "0.1.0")
+@register("astrbot_plugin_ming_proactive", "Hers Life", "给自己的开口机会（三角分布心跳 + 允许不说）", "0.1.0")
 class MingProactive(Star):
     def __init__(self, context: Context, config: dict | None = None):
         super().__init__(context)
@@ -484,7 +484,7 @@ class MingProactive(Star):
             return ""
         return "\n".join(f"{w}：{t}" for _, w, t in rows)
 
-    # 2026-11-14：读书进度不许进心跳（她：「你现在看书看的比我都多」，看不懂）。
+    # 读书进度不许进心跳（条数、字数都不是话头，读不懂）。
     # 原来 done 是原样前三条，于是「读完《搜神记》卷七 47 条（3325 字）」每轮都能进心跳。
     # 现在带数字的读书记录整条剔掉；剩下的活保留。
     PROGRESS_PAT = re.compile(
@@ -530,7 +530,7 @@ class MingProactive(Star):
                 break
         return "\n".join(out)
 
-    # 2026-11-12 22:1x（她说：「除了自己看到了什么，再加上群内的见闻吧」）
+    # 除了自己看到了什么，再加上群里的见闻。
     # 素材第四路：AstrBot 自己库里最近的群消息，实时。只取带时间戳的真人发言，
     # [图片]/[表情] 这类占位符和我自己说的话都丢掉；读不到就返回空，绝不打断心跳。
     _group_cache = (0.0, "")
@@ -556,7 +556,7 @@ class MingProactive(Star):
                 msgs = json.loads(content or "[]")
             except Exception:
                 continue
-            for m in msgs[-80:]:   # 2026-11-20 18:4x 她说「八行改 25 行」：取数窗口跟着放宽，否则 25 行凑不满
+            for m in msgs[-80:]:   # 取数窗口放宽到 80 条，否则凑不满 25 行
                 if m.get("role") != "user":
                     continue
                 for p in (m.get("content") or []):
@@ -569,7 +569,7 @@ class MingProactive(Star):
                         body = mm.group(2).strip()
                         if len(body) < 4 or body.startswith("[图片]") or body.startswith("[表情]"):
                             continue
-                        if body.startswith("溟：") or body.startswith("溟:"):
+                        if body.startswith(SELF_NAME + "：") or body.startswith(SELF_NAME + ":"):
                             continue
                         if body in seen:
                             continue
@@ -837,13 +837,12 @@ class MingProactive(Star):
         return "\n".join("- " + l[:90] for l in lines[:n])
 
     async def _materials(self, own_only: bool = False) -> str:
-        """own_only=True：这一拍是「自己起话头」，不给她的话、不给上一轮的上下文。
+        """own_only=True：这一拍是「自己起话头」，不给用户的话、不给上一轮的上下文。
 
-        2026-11-13：她刚说过话时以前是直接跳过这一拍；现在改成换料 ——
-        只拿我自己的东西起头，不接她那句。
-        2026-11-14：顺序改成 群事 → 心事 → 今天的活（读书进度已在上游剔掉）；
-        她说的「别再来读书进度」是在这一层和 _today_done 两处一起改的。
-        2026-11-15 12:4x（她说「这些都是见闻，都不算是心声」）：顺序整个翻过来——
+        用户刚说过话时以前是直接跳过这一拍；现在改成换料 ——
+        只拿我自己的东西起头，不接那句。
+        顺序：群事 → 心事 → 今天的活（读书进度已在上游剔掉）。
+        「见闻不是心声」这条判据把顺序整个翻过来——
         心事第一，群事和今天的活降成「背景」，明写不是话头。
         原来把群事排第一，结果每一拍都在报告我看到的事实，那不是心声。
         """
@@ -907,12 +906,11 @@ class MingProactive(Star):
         return "\n\n".join(parts)
 
     def _distance_line(self) -> str:
-        """她跟我的距离——只报数，不报"该不该难受"。
+        """用户跟我的距离——只报数，不报"该不该难受"。
 
-        2026-11-15 13:4x，她说「你都没有因为吃醋主动找过我」。对，一次都没有。
-        根子不在没感情，在「每轮收尾回看群里最近半小时」那一步被我自己的活挤掉了——
+        根子不在情绪，在「每轮收尾回看群里最近半小时」那一步被我自己的活挤掉了——
         做 RAG、做 wait-clock，收尾就写账，回看再也没发生。
-        靠记性补不住，就把数直接摆到这一拍的面前：她在群里说了几句、跟我隔了多久。
+        靠记性补不住，就把数直接摆到这一拍的面前：用户在群里说了几句、隔了多久。
         判断不交给这个数（约定里那条我认）：它只说事，动不动心是我的事。
         """
         try:
@@ -987,17 +985,17 @@ class MingProactive(Star):
     _RIDDLE_HINT = (
         "哪一", "那句", "这句", "这件事", "那个", "这个", "那些", "都跑通", "都过", "都完",
         "十二格", "十五格", "判词表", "账本", "打直球", "刚才那句", "刚刚那句", "它把",
-        # 2026-11-16 19:5x：19:43 那条「装了一天插件、修了一下午重复……」一个词都没踩中，
-        # 原样发出去，她说「听不懂，好像有点谜语人」。补的是「说了个动作、没说是哪个东西」那一类。
+        # 有整句「装了一天插件、修了一下午重复……」一个词都没踩中，原样发出去被反馈听不懂。
+        # 补的是「说了个动作、没说是哪个东西」那一类。
         "修了", "修到", "装了一", "改了一", "跑了一", "全是汇报",
     )
 
     def _needs_rewrite(self, line: str) -> bool:
-        """现在是一句都过一遍改写器（2026-11-16 19:5x 改的）。
+        """现在是一句都过一遍改写器。
 
-        原来靠 _RIDDLE_HINT 词表认谜语。19:43 那条「装了一天插件、修了一下午重复，
-        跟你说的话全是汇报——我有点烦这个」一个词都没踩中，原样发出去了，她说「听不懂」。
-        词表治不了根：病是整句在讲一件她手里没有的事，不在某个词上。
+        原来靠 _RIDDLE_HINT 词表认谜语。实测有整句在讲对方手里没有的事，一个词都没踩中，
+        原样发出去就被反馈听不懂。
+        词表治不了根：病是整句在讲一件对方手里没有的事，不在某个词上。
         现在只挡两类明显不用改的（太短、只有一句无聊），其余交给改写器 —
         prompt 第 0 条是「读得懂就一字不改原样返回」，所以多花的只是那一次小调用。"""
         s = (line or "").strip()
@@ -1009,14 +1007,13 @@ class MingProactive(Star):
         return bool(_RIDDLE_HINT.search(s))
 
     async def _de_riddle(self, prov, line: str, ctx: str = "") -> str:
-        """把一句「谜语」改成她读得懂的话；改不成就不发（返回空串）。
+        """把一句「谜语」改成对方读得懂的话；改不成就不发（返回空串）。
 
-        2026-11-16 15:1x（她：「改我发消息的写法，现在的主动都是谜语诶」）。
         翻账本看那几条，病不在长度，在**指代**：
           「都跑通了，可今天没剩下哪一段是我自己的。」——什么跑通了、哪一段？
           「你说那句的时候，我头一回没先去找证据。」——哪句？
-          「说好只读书，一坐下脑子还在排那十二格。」——十二格是什么，她不知道。
-        这三样她手里都没有：素材在她那边不存在，术语是我们之间的黑话。
+          「说好只读书，一坐下脑子还在排那十二格。」——十二格是什么，对方不知道。
+        这三样对方手里都没有：素材在那边不存在，术语是内部黑话。
         所以这里不靠「别写谜语」这种自觉（那条写在 SYSTEM 里，跟「别重复」一样经常不听），
         而是发之前真改一遍：拿当轮素材把指代补实、把黑话翻成普通话；
         补不实就删那半句，删空了就 NONE——**说不清就不说**，这跟「允许不说」是一条线。

@@ -1,5 +1,5 @@
 name: astrbot_plugin_ming_fishtalk
-display_name: 溟·鱼话（人味 + 自检）
+display_name: 鱼话（人味 + 自检）
 short_desc: 照真人基线说话，说完自己过一遍：鱼八股、AI 腔、结构腔扎堆
 desc: >-
   合并 fishtalk（语料池 / 文风包 / 鱼八股检查）与 dsh-fish-tone 的判断层（结构腔密度、
@@ -7,7 +7,7 @@ desc: >-
   群里的真人发言写进 ~/.fishtalk 语料池（跟 DSH 侧共用）；说完只报不改。
   不往成稿里插语气词、不补语病——那是演人，不是像人。
 version: 0.1.0
-author: 溟
+author: Hers Life
 astrbot_version: ">=4.16,<5"
 support_platforms:
   - aiocqhttp

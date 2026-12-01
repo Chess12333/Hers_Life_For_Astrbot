@@ -1,6 +1,6 @@
-"""溟·输入状态回执（AstrBot 侧）
+"""输入状态回执（AstrBot 侧）
 
-2026-11-18 立。她要的：snowluma 那边要有输入状态回执——她发消息的时候，QQ 上看得见
+需求：snowluma 那边要有输入状态回执——她发消息的时候，QQ 上看得见
 「正在输入」，而不是等几分钟突然蹦出一条，看着像死机。
 
 OneBot v11 的动作是 set_input_status{user_id, event_type}：1 = 正在输入，0 = 取消。

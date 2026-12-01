@@ -36,7 +36,7 @@ SCAN_SUFFIX = {".py", ".json", ".yaml", ".yml"}
 ENV_VARS = [
     ("MING_WORKSPACE", "工作区根目录（live/ people/ diary/ 都在它下面）"),
     ("MING_PLATFORM_ID", "AstrBot 里这个平台的 id（umo 前缀，比如 snowluma）；默认 ming"),
-    ("MING_SELF_NAME", "这个平台上的自我称呼（群里喊名字要认它）；默认「溟」"),
+    ("MING_SELF_NAME", "这个平台上的自我称呼（群里喊名字要认它）；默认「助手」"),
     ("MING_HER_QQ", "主人的 QQ 号（HER_QQ / OWNER_QQ / HER_ID 共用）"),
     ("MING_OWNER_UMO", "主动消息投递用的完整 umo；不设就按平台 id + MING_HER_QQ 拼"),
     ("MING_OWNERS", "逗号分隔：算「自己人」的号"),

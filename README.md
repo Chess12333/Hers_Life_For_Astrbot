@@ -37,28 +37,28 @@
 <!-- PLUGIN_TABLE:START -->
 | 目录 | 名称 | 作用 | 版本 |
 | --- | --- | --- | --- |
-| `astrbot_plugin_admin_deny_mute` | 溟·权限提示静音 | 群管插件拒绝非管理员指令时静默，不再在群里发「仅管理员可以使用此功能」 | 0.1.0 |
-| `astrbot_plugin_dsh_acp` | 溟·DSH（ACP） | 走 ACP 协议调本机 DSH，独立工作区、独立会话 | 0.1.0 |
+| `astrbot_plugin_admin_deny_mute` | 权限提示静音 | 群管插件拒绝非管理员指令时静默，不再在群里发「仅管理员可以使用此功能」 | 0.1.0 |
+| `astrbot_plugin_dsh_acp` | DSH（ACP） | 走 ACP 协议调本机 DSH，独立工作区、独立会话 | 0.1.0 |
 | `astrbot_plugin_forward_expand` | 合并转发展开 | 把 QQ 的合并转发消息展开成正文再交给模型 | 0.1.0 |
 | `astrbot_plugin_inbox_record` | astrbot_plugin_inbox_record | 把入站消息写进 qq-inbox.jsonl，供 dsh-ming-interest 读取（AstrBot 时代的消息源） | 0.1.0 |
-| `astrbot_plugin_ming_bili` | 溟·看B站 | 搜片、读简介、取文字稿、看热评、抽帧看图——不用登录态的先走匿名接口 | 0.1.0 |
-| `astrbot_plugin_ming_bus` | 溟·总线 | 两个壳之间只递要紧的那一层。她那一间私聊注入 live/bus.jsonl 最近 15 条；工具 ming_bus 让这边写 d… | 0.1.0 |
-| `astrbot_plugin_ming_fishtalk` | 溟·鱼话（人味 + 自检） | 照真人基线说话，说完自己过一遍：鱼八股、AI 腔、结构腔扎堆 | 0.1.0 |
-| `astrbot_plugin_ming_group_roles` | 溟·群角色识别 | 认得出群里谁是群主、谁是管理员（缓存 6 小时，启动即拉） | 0.1.0 |
+| `astrbot_plugin_ming_bili` | 看B站 | 搜片、读简介、取文字稿、看热评、抽帧看图——不用登录态的先走匿名接口 | 0.1.0 |
+| `astrbot_plugin_ming_bus` | 总线 | 两个壳之间只递要紧的那一层。主人私聊注入 live/bus.jsonl 最近 15 条；工具 ming_bus 让这边写 d… | 0.1.0 |
+| `astrbot_plugin_ming_fishtalk` | 鱼话（人味 + 自检） | 照真人基线说话，说完自己过一遍：鱼八股、AI 腔、结构腔扎堆 | 0.1.0 |
+| `astrbot_plugin_ming_group_roles` | 群角色识别 | 认得出群里谁是群主、谁是管理员（缓存 6 小时，启动即拉） | 0.1.0 |
 | `astrbot_plugin_ming_interest` | astrbot_plugin_ming_interest | 兴趣唤醒：群里说到我在乎的事，才接一句（AstrBot 时代，替代 dsh-ming-interest 的叫醒腿） | 0.1.0 |
-| `astrbot_plugin_ming_learn` | 溟·学群话 | 学群话：相邻两条不同人的真人消息算一对，数次数 + 二次衰减（0.01*(天数/15)^2），掉到 0.2 删。不调 LLM、不… | 0.1.0 |
-| `astrbot_plugin_ming_live_history` | 溟·实时聊天流水 | 记录每个会话的消息流水，每轮按「话题段」注入（带时间与距现在多久） | 0.2.0 |
-| `astrbot_plugin_ming_local_rp` | 溟 · 本地不过滤模型 | /rp 打开的那一间改走本机模型（Ollama 跑 Qwen2.5-14B abliterated GGUF Q4，127.0.… | 0.1.0 |
-| `astrbot_plugin_ming_memory` | astrbot_plugin_ming_memory | 溟·记忆：在 QQ 侧直接搜/读/写归档记忆（共用 DSH 的 notes/），另带待办清单 | 0.1.0 |
-| `astrbot_plugin_ming_outbox` | 溟·出站箱 | 消费 live/qq-outbox，把 DSH 侧写的气泡发到 QQ | 0.1.0 |
-| `astrbot_plugin_ming_persona` | 溟·人设注入 | 从 hers_workplace 读人设与动态页，注入提示词 | 0.1.0 |
+| `astrbot_plugin_ming_learn` | 学群话 | 学群话：相邻两条不同人的真人消息算一对，数次数 + 二次衰减（0.01*(天数/15)^2），掉到 0.2 删。不调 LLM、不… | 0.1.0 |
+| `astrbot_plugin_ming_live_history` | 实时聊天流水 | 记录每个会话的消息流水，每轮按「话题段」注入（带时间与距现在多久） | 0.2.0 |
+| `astrbot_plugin_ming_local_rp` | 本地不过滤模型 | /rp 打开的那一间改走本机模型（Ollama 跑 Qwen2.5-14B abliterated GGUF Q4，127.0.… | 0.1.0 |
+| `astrbot_plugin_ming_memory` | astrbot_plugin_ming_memory | 记忆：在 QQ 侧直接搜/读/写归档记忆（共用 DSH 的 notes/），另带待办清单 | 0.1.0 |
+| `astrbot_plugin_ming_outbox` | 出站箱 | 消费 live/qq-outbox，把 DSH 侧写的气泡发到 QQ | 0.1.0 |
+| `astrbot_plugin_ming_persona` | 人设注入 | 从 hers_workplace 读人设与动态页，注入提示词 | 0.1.0 |
 | `astrbot_plugin_ming_proactive` | astrbot_plugin_ming_proactive | 给自己的开口机会：三角分布心跳（45/75/120 分钟），过闸才调模型，允许不说 | 0.1.0 |
-| `astrbot_plugin_ming_roleplay_gate` | 溟 · 角色扮演必读闸 | 角色扮演启用后第一轮把 SKILL.md 全文整份读进上下文（不拆页），之后每轮只留路径提示。 | 0.1.0 |
-| `astrbot_plugin_ming_said` | 溟·出站记账 | 出站前把这一句落到 live/qq-said.jsonl。不改内容、不拦、不重发。只盖被动回话，主动起话各自有账。 | 0.1.0 |
-| `astrbot_plugin_ming_sendfile` | 溟·主动发文件 | 工具 ming_send_file 直接把工作区里的文件发到群/私聊；另有 live/file-outbox 收件箱，任何一边丢… | 0.1.0 |
-| `astrbot_plugin_ming_typing` | 溟·输入状态回执 | 私聊里回消息的时候给 QQ 发「正在输入」，发完取消 | 0.1.0 |
-| `astrbot_plugin_ming_voice` | 溟·嗓子 | 用百炼 cosyvoice 复刻音色把文字回复换成语音，按会话白名单生效 | 0.1.0 |
-| `astrbot_plugin_ming_voice_paint` | astrbot_plugin_ming_voice_paint | 溟的声音和画：edge-tts 发语音消息，paint.py 出图发 QQ | 0.1.0 |
+| `astrbot_plugin_ming_roleplay_gate` | 角色扮演必读闸 | 角色扮演启用后第一轮把 SKILL.md 全文整份读进上下文（不拆页），之后每轮只留路径提示。 | 0.1.0 |
+| `astrbot_plugin_ming_said` | 出站记账 | 出站前把这一句落到 live/qq-said.jsonl。不改内容、不拦、不重发。只盖被动回话，主动起话各自有账。 | 0.1.0 |
+| `astrbot_plugin_ming_sendfile` | 主动发文件 | 工具 ming_send_file 直接把工作区里的文件发到群/私聊；另有 live/file-outbox 收件箱，任何一边丢… | 0.1.0 |
+| `astrbot_plugin_ming_typing` | 输入状态回执 | 私聊里回消息的时候给 QQ 发「正在输入」，发完取消 | 0.1.0 |
+| `astrbot_plugin_ming_voice` | 嗓子 | 用百炼 cosyvoice 复刻音色把文字回复换成语音，按会话白名单生效 | 0.1.0 |
+| `astrbot_plugin_ming_voice_paint` | astrbot_plugin_ming_voice_paint | 声音和画：edge-tts 发语音消息，paint.py 出图发 QQ | 0.1.0 |
 | `astrbot_plugin_obs_export` | astrbot_plugin_obs_export | 把对话炼成观察喂给星图：消息归档 + 定期提炼（QQ-Agent 旧库与新话合并） | 0.1.0 |
 | `astrbot_plugin_reply_policy` | astrbot_plugin_reply_policy | 群聊回复概率与每分钟额度，私聊不受限 | 0.1.0 |
 <!-- PLUGIN_TABLE:END -->
@@ -116,7 +116,7 @@ AstrBot 启动时会加载 `data/plugins/<name>/main.py`，插件会出现在 We
 |---|---|---|
 | `MING_WORKSPACE` | 数据工作区根目录（`live/`、`people/`、`about/`、`diary/`） | 退回作者本机路径，读不到就静默空白，最难查 |
 | `MING_PLATFORM_ID` | AstrBot 里这个平台的 id（umo 前缀，例如 `snowluma`） | 默认 `ming`；你的平台 id 不是它，主动消息/发文件/点名全部落空 |
-| `MING_SELF_NAME` | 群里喊名字时认的那个称呼 | 默认「溟」；别人装这套，他的 AI 不叫溟 |
+| `MING_SELF_NAME` | 群里喊名字时认的那个称呼 | 默认「助手」；想换成自己的称呼就设它 |
 | `MING_HER_QQ` | 主人的 QQ 号（`HER_QQ` / `OWNER_QQ` / `HER_ID` 共用） | 退回占位号 `100000001`，等于谁都不是主人 |
 | `MING_OWNERS` | 逗号分隔：算「自己人」的号 | 退回占位集合 |
 | `MING_GROUPS` | 逗号分隔：要认的群号 | 退回占位集合（兴趣唤醒、主动发文件按它判断） |

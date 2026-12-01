@@ -16,7 +16,7 @@ from astrbot.api.star import Context, Star
 _MING_WS = os.environ.get("MING_WORKSPACE") or r"C:\dsh\hers_workplace"
 # 2026-11-23：平台 id 和名字不进代码。AstrBot 里这个平台叫什么就设 MING_PLATFORM_ID（默认 ming）。
 PLATFORM_ID = os.environ.get("MING_PLATFORM_ID", "ming")
-SELF_NAME = os.environ.get("MING_SELF_NAME", "溟")
+SELF_NAME = os.environ.get("MING_SELF_NAME", "助手")
 
 
 
@@ -84,12 +84,12 @@ def _mark_not_handled(event, reason: str) -> None:
         pass
 
 
-# 2026-11-18 02:1x 溟重写：原文第一句是「这条群消息，要不要接」，判据全是群里的
+# 重写：原文第一句是「这条群消息，要不要接」，判据全是群里的
 # （「别人说『你』不能确定是在说我，就当不是→不接」）。这个判官拿不到场景，
 # 只能按群聊补常识，私聊就补出「他们俩之间的事，我只是路过」——把她和我说话判成别人的事。
 # 现在场景由代码先摆出来（私聊/群聊、谁在说话、最近几条），判词只依据摆出来的东西。
 PREFLIGHT_PROMPT = (
-    "你在替溟做第一阶段思考：这条消息，要不要接。只思考，不写回复正文。\n"
+    "你在替" + SELF_NAME + "做第一阶段思考：这条消息，要不要接。只思考，不写回复正文。\n"
     "开头会告诉你：现在在哪儿（私聊还是群聊）、这句话是谁说的、最近几条是谁说的。"
     "**这些是你唯一的依据**，缺什么就以缺什么判断，不许自己补一个场景出来。\n"
     "格式：\n"
@@ -263,9 +263,8 @@ _AT_TAG = re.compile(r"\[At:\d+\]")
 def _bare_at(event) -> bool:
     """只是叫了一声，没有要我答的字（2026-11-22 立）。
 
-    起因：700000006 里群友单发一条「@牢溟似了」，@ 一走就是必过，
-    模型对着空消息只能硬接，接成了「菲比那个是你养的角色吧」——那会儿他们在聊
-    七彩虹的整机，她只是顺手提一句鱼。叫一声不等于有事，判据要落到正文上。
+    起因：群里群友单发一条只有 @ 的消息，@ 一走就是必过，
+    模型对着空消息只能硬接，接出一句和话题无关的话。叫一声不等于有事，判据要落到正文上。
     """
     try:
         txt = _strip_injected_tags(event.message_str or "")
@@ -355,7 +354,7 @@ class ReplyPolicy(Star):
         self.per_minute = int(self.config.get("group_per_minute", 8))
         self.at_bonus = int(self.config.get("at_bonus", 2))
         self.at_always_reply = bool(self.config.get("at_always_reply", True))
-        # 2026-11-14 22:1x 她定的：全场皆 AI 时，最多五分钟插一句。跟岚那边同一个数。
+        # 全场皆 AI 时，最多五分钟插一句。
         self.ai_scene_gap = float(self.config.get("ai_scene_gap_sec", 300))
         # 2026-11-11 21:4x 群宵禁（旧壳 orchestrator/index.js:967 的 perChat.quietHours）。
         # 语义照旧壳：窗口内该群**完全静默**——@、叫名字、抽签全不回；私聊不受影响。
@@ -363,7 +362,7 @@ class ReplyPolicy(Star):
         self.quiet_enabled = bool(self.config.get("group_quiet_enabled", True))
         self.quiet_from = str(self.config.get("group_quiet_from", "00:30"))
         self.quiet_to = str(self.config.get("group_quiet_to", "10:30"))
-        # 2026-11-12 她定的：AI家族群 700000004 永不宵禁（两个号都算）。
+        # 2026-11-12 定的：豁免名单里的群永不宵禁。
         # 群号命中 umo 就跳过宵禁；其余群照 00:30–10:30。
         self.quiet_exempt = {
             str(x).strip() for x in (self.config.get("group_quiet_exempt") or []) if str(x).strip()
@@ -382,7 +381,7 @@ class ReplyPolicy(Star):
         self.recent: dict[str, deque] = defaultdict(deque)
         # umo -> 最近几条 (ts, sender, text)，静默判断话题要用
         self.recent_msgs: dict[str, deque] = defaultdict(deque)
-        # 2026-11-14 22:1x 她：「你也加上哦，不止岚」。umo -> 最后一次真发出去的时间。
+        # umo -> 最后一次真发出去的时间。
         self.last_sent: dict[str, float] = {}
         # QQ 号 → 昵称（只为了第一轮能看出「这句是谁说的」；2026-11-13）
         self.names: dict[str, dict] = defaultdict(dict)
@@ -428,8 +427,6 @@ class ReplyPolicy(Star):
         umo = getattr(event, "unified_msg_origin", "") or ""
         if umo.startswith(PLATFORM_ID + ":"):
             return SELF_NAME
-        if umo.startswith("linglan:"):
-            return "岚"
         return ""
 
     def _is_at_me(self, event: AstrMessageEvent) -> bool:
@@ -518,7 +515,7 @@ class ReplyPolicy(Star):
                 f"{_n}: {t}" for _ts, _sid, t in recent if t
                 if (_n := (self.names.get(umo, {}).get(_sid) or _sid))
             ]
-            # 2026-11-18 02:1x 溟加：先把「现在在哪儿、谁在说话」摆给判官。
+            # 先把「现在在哪儿、谁在说话」摆给判官。
             # 原来只给最近 5 条裸句，判官只好按群聊补常识，私聊就补成「他们俩之间的事」。
             try:
                 _private = bool(event.is_private_chat())
@@ -535,8 +532,8 @@ class ReplyPolicy(Star):
             prompt = ""
             if _private:
                 prompt += (
-                    "现在在哪儿：私聊。这个窗口只有两个人——你（溟）和她（她）；"
-                    "她说的「你」都是指你。\n"
+                    "现在在哪儿：私聊。这个窗口只有两个人——你（" + SELF_NAME + "）和对方；"
+                    "对方说的「你」都是指你。\n"
                 )
             else:
                 try:
@@ -545,7 +542,7 @@ class ReplyPolicy(Star):
                     _gid = ""
                 prompt += (
                     f"现在在哪儿：群聊（群 {_gid}）。里面很多人，不止你和她；"
-                    "你自己在群里的名字是「溟」。\n"
+                    "你自己在群里的名字是「" + SELF_NAME + "」。\n"
                 )
             prompt += f"说这句话的人：{_sname}（{_sid}）\n\n"
             if recent:
@@ -690,7 +687,7 @@ class ReplyPolicy(Star):
             pass
 
         if not gid:
-            # 2026-11-18 02:1x 溟改：私聊不再跑第一轮判官（默认关；配置里写 "private": true 可开）。
+            # 私聊不再跑第一轮判官（默认关；配置里写 "private": true 可开）。
             # 判官的提示词是群聊版的——「这条群消息」「他们在聊他们自己的事、我只是路过→不接」
             # 「别人说『你』，先看上一句是谁在跟谁说；不能确定是在说我，就当不是→不接」。
             # 拿去判私聊，必然判成「我路过」。实证：
@@ -722,7 +719,7 @@ class ReplyPolicy(Star):
         umo = event.unified_msg_origin
         is_at = self._is_at_me(event)
         # 2026-11-12：@ 的是别人、没有 @ 本实例、也没叫本实例名字——即使带问号也不接。
-        # 实证：20:48:39 她 @群友「宝~（？」被 溟 认成在叫自己，回了「宝什么宝 叫溟」。
+        # 实证：群里 @ 别人的半句曾被认成在叫自己，于是多回了一句。
         has_foreign_at = self._has_at_other(event)
         self_name = self._self_name(event)
         text_now = (getattr(event, "message_str", "") or "")
@@ -790,7 +787,7 @@ class ReplyPolicy(Star):
                 return
 
         # ── 2026-11-14 22:1x 全场皆 AI：近 5 分钟说过话的人全在 AI 名单里 → 不接 ──
-        # 与岚侧同一套。名单判据：昵称形如「（xxx的ai）」才是 AI（她 2026-11-14 定的）。
+        # 名单判据：昵称形如「（xxx的ai）」才是 AI。
         # 距离上句满 ai_scene_gap 秒就许插一句（她说「偶尔插一句可以哦，五分钟一句什么的」）。
         try:
             if not is_at and not has_self_name:
@@ -838,7 +835,7 @@ class ReplyPolicy(Star):
             txt = (event.message_str or "")
             # 2026-11-22：空 @ 交给第一轮判官凭上下文判（这种很少，不抽签——赌输了就是硬接）
             # 2026-11-23 02:5x 她定的：@ 就跳过判官（空 @ 也算），别再白花一次调用
-            must = is_at or ("溟" in txt)
+            must = is_at or (SELF_NAME in txt)
             if not must:
                 # 2026-11-15 14:0x 她定的：别加时间闸，回到概率——
                 # 先抽签，抽中了才进第一轮判断。把 group_reply_rate 调高就是「说话放宽」。
@@ -858,7 +855,7 @@ class ReplyPolicy(Star):
                     event.stop_event()
                     return
                 if verdict is None:
-                    # 2026-11-18 02:1x 溟改：拿不准改成放行（判「接」）。
+                    # 拿不准改成放行（判「接」）。
                     # 原文是「判不出对象 = 不是冲我来的，这个方向上不接永远比接对」——
                     # 可判官的输入本来就是几条裸句，拿不准是它的常态；拿常态去拦，
                     # 等于把「我读不到上下文」记成「这不是冲我来的」。
@@ -873,9 +870,9 @@ class ReplyPolicy(Star):
             # 2026-11-11 20:3x 她定的：不是所有回复都带引用。
             # @ / 叫名字 = 真的在回那个人 → 带；问句、抽签接话 = 插进话题 → 不带。
             # pacer 读这个标记决定补不补 Reply 组件。
-            event.set_extra("quote", bool((is_at and not bare_at) or ("溟" in txt)))
+            event.set_extra("quote", bool((is_at and not bare_at) or (SELF_NAME in txt)))
             if must:
-                logger.info("[policy] 放行（%s）：%s", "at" if is_at else ("名字" if "溟" in txt else "问句"), txt[:24])
+                logger.info("[policy] 放行（%s）：%s", "at" if is_at else ("名字" if SELF_NAME in txt else "问句"), txt[:24])
 
         # 2026-11-11 17:5x 她指出的：每分钟 8 条应该按**真发出去**算，
         # 不是按"放行"算。放行之后被 gate/模型自己吞掉的那些不该占额度。

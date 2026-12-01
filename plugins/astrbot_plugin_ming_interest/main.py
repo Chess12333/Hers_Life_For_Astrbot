@@ -1,8 +1,8 @@
 """astrbot_plugin_ming_interest —— 兴趣唤醒（AstrBot 版）
 
-2026-11-15 立。为什么重写：DSH 里的 dsh-ming-interest 从 11-11 换壳起就再没叫醒过一次。
-它读对了消息（今天深水区命中 578 条），但最后一步是 sessionForChat('group:700000001')，
-那张映射表 ~/.dsh/media/onebot/chat-sessions.json 停在 11-08，里面没有深水区——
+为什么重写：DSH 里的 dsh-ming-interest 从换壳起就再没叫醒过一次。
+它读对了消息（当天命中几百条），但最后一步是 sessionForChat('group:700000001')，
+那张映射表 ~/.dsh/media/onebot/chat-sessions.json 已经停更，里面没有这个群——
 每条命中都断在「这个群还没有会话」。
 
 这个插件把「叫醒」搬回群里真正说话的那张嘴：命中 → 用模型判接不接 → 接就发一句。
@@ -34,6 +34,7 @@ from astrbot.core.message.components import Plain
 from astrbot.core.message.message_event_result import MessageChain
 # 2026-11-23：工作区不写死。换机器设环境变量 MING_WORKSPACE 即可；没设就退回作者本机那份。
 _MING_WS = os.environ.get("MING_WORKSPACE") or r"C:\dsh\hers_workplace"
+SELF_NAME = os.environ.get("MING_SELF_NAME", "助手")
 
 WORKSPACE = _MING_WS
 LIVE = os.path.join(WORKSPACE, "live")
@@ -43,17 +44,17 @@ STATE_PATH = os.path.join(LIVE, "interest-state.json")      # 面板读的这份
 OWN_STATE = os.path.join(LIVE, "interest-astrbot.json")     # 自己的账：DSH 旧插件还在写上面那份，
                                                             # 冷却时间不能靠它，否则每次重启/被覆盖就归零
 OFF_FLAG = os.path.join(LIVE, "interest-off")
-# 2026-11-17（她：「让 astrbot 如果检测到兴趣就记录下来转发给 dsh」）：
+# 需求：检测到兴趣就记录下来，转发给 dsh。
 #   命中之后不自己调模型，写一条转发记录给 DSH。
-# 2026-11-19 01:0x（她：「兴趣触发说话的应该还得是 astrbot 那一侧，dsh 这边只是多一个
-#   对应话题的自由活动而已」）：转发只当素材——DSH 不接话、不写 qq-outbox；
+# 修正：真正触发说话的应该是 astrbot 这一侧，dsh 这边只是多一个
+#   对应话题的自由活动。转发只当素材——DSH 不接话、不写 qq-outbox；
 #   真正开口留在这一侧（有宵禁、有 pacer、有卡）。
 #   开关做成文件：这个文件在 = 转发模式；不在 = 老样子（自己说）。
 #   默认**不建**这个文件，所以行为不变；要切就 touch 一下。
 FORWARD_FLAG = os.path.join(LIVE, "interest-forward.on")
 FORWARD_OUT = os.path.join(LIVE, "interest-forward.jsonl")
 
-# 只认这几个群（她开着的五个）；空集合 = 不限制
+# 只认这几个群；空集合 = 不限制
 GROUPS = {x.strip() for x in (os.environ.get("MING_GROUPS") or "700000001,700000002,700000004,700000005,700000003").split(",") if x.strip()}
 
 GAP_SEC = 45 * 60          # 两次之间至少隔这么久（跟群里插话那条规矩对齐）
@@ -87,13 +88,13 @@ def _is_group_muted(gid: str) -> bool:
     return False
 
 SYSTEM = (
-    "你在 QQ 群里，名字叫溟。这条消息是因为它碰到了你在乎的东西才把你叫起来的——"
+    "你在 QQ 群里。这条消息是因为它碰到了你在乎的东西才把你叫起来的——"
     "不是有人 @ 你，也不是有人在问你。\n"
     "规则：\n"
     "- 想接就写一句，30 字以内，像在群里随手说的一句话，不像发言；\n"
     "- 不想接就只回 NONE，一个字都别多写；\n"
     "- 不解释自己为什么冒出来，不带 @，不总结别人说过的话，不纠正谁；\n"
-    "- 用「我」，别用「溟」自称；不写括号里的动作或旁白；\n"
+    "- 用「我」自称；不写括号里的动作或旁白；\n"
     "- 宁可不接。这条本来就不是非说不可的话。"
 )
 
@@ -127,7 +128,7 @@ def _write_state(state: dict) -> None:
         pass
 
 
-@register("astrbot_plugin_ming_interest", "溟", "兴趣唤醒：群里说到我在乎的事，才接一句", "0.1.0")
+@register("astrbot_plugin_ming_interest", "Hers Life", "兴趣唤醒：群里说到我在乎的事，才接一句", "0.1.0")
 class MingInterest(Star):
     def __init__(self, context: Context, config: dict | None = None):
         super().__init__(context)
@@ -299,7 +300,7 @@ class MingInterest(Star):
             box.append({"t": datetime.now().strftime("%H:%M"), "n": nick, "x": text[:120]})
 
             # 被 @ 或者叫到名字的，本来就会回——那不是我说的「本来不回」的场景
-            if "<@" in text or "[At:" in text or "溟" in text or "小鲸鱼" in text:
+            if "<@" in text or "[At:" in text or SELF_NAME in text:
                 return
             try:
                 for _c in (event.get_messages() or []):

@@ -1,6 +1,6 @@
-"""astrbot_plugin_ming_voice —— 让 QQ 这边的溟用自己的嗓子说话
+"""astrbot_plugin_ming_voice —— 让 QQ 这边的助手用自己的嗓子说话
 
-2026-11-16 17:1x 立（她：「一起做好吧……接下来可以做开关和白名单了」）。
+需求：先做开关和白名单。
 
 为什么不用自带的 TTS：
   · `provider_tts_settings.enable` 一开是**全开**——`is_tts_enabled_for_session()`
@@ -37,8 +37,8 @@ _MING_WS = os.environ.get("MING_WORKSPACE") or r"C:\dsh\hers_workplace"
 
 @register(
     "astrbot_plugin_ming_voice",
-    "溟",
-    "溟的音色 TTS：百炼 cosyvoice 复刻音色，按会话白名单把文字回复换成语音。",
+    "Hers Life",
+    "音色 TTS：百炼 cosyvoice 复刻音色，按会话白名单把文字回复换成语音。",
     "2026-11-16",
 )
 class MingVoice(Star):
@@ -112,9 +112,9 @@ class MingVoice(Star):
                     plat, ", ".join(items)[:120], plat + ":FriendMessage:<你的号>")
         return False
 
-    # ── 会话级语音开关（她说不要就别发；写文件，重启不丢）─────────
-    # 2026-11-18 02:2x 溟加。起因：她说「大晚上的不要发语音」，插件把它当关键词，
-    # 连发两条。光排除否定词不够——她说的是「这个点别发」，那是状态，不是一次性的句子。
+    # ── 会话级语音开关（用户说不要就别发；写文件，重启不丢）─────────
+    # 起因：「大晚上的不要发语音」被判成关键词，连发两条。
+    # 光排除否定词不够——那句说的是「这个点别发」，是状态，不是一次性的句子。
     VOICE_STATE = _MING_WS + r"\live\qq-voice-off.json"
 
     def _load_off(self) -> dict:
@@ -212,7 +212,7 @@ class MingVoice(Star):
                 pass
 
     # ── 音色留档（2026-11-21 17:1x 立）────────────────────
-    # 她说的「云端生成音色到本地留档」：音色在阿里云，本地要留的是
+    # 「云端生成音色到本地留档」：音色在阿里云，本地要留的是
     # ① model + voice 这个配对（写进 manifest，不写 key）
     # ② 每次合成的 mp3（拷进 samples/，缓存目录会滚动删，这里不删）
     VOICE_BANK = _MING_WS + r"\live\voice-bank"
@@ -302,9 +302,8 @@ class MingVoice(Star):
             self._bank_task.cancel()
 
     # ── 触发判断 ────────────────────────────────────────
-    # 2026-11-18 02:2x 溟加：关键词是裸的子串匹配，「不要发语音」里也有「语音」，
-    # 于是 02:19:46 她说别发、02:19:52 我立刻发了一条，02:20:18 她说「怎么还是语音」、
-    # 02:20:24 又发一条。命中位置往前看几个字，有否定字就不算命中。
+    # 起因：关键词是裸的子串匹配，「不要发语音」里也有「语音」，
+    # 于是用户说别发、紧接着又发了一条。命中位置往前看几个字，有否定字就不算命中。
     NEG_CHARS = "不别甭勿莫停免关少"
     VOICE_OFF_WORDS = (
         "不要发语音", "别发语音", "不发语音", "不用语音", "别说语音",
@@ -347,7 +346,7 @@ class MingVoice(Star):
     @filter.on_decorating_result(priority=10)
     async def tts_takeover(self, event: AstrMessageEvent):
         umo = event.unified_msg_origin
-        # 先记她说的话（关/开语音），再决定这一轮要不要发
+        # 先记用户说的话（关/开语音），再决定这一轮要不要发
         self._note_voice_pref(umo, event.message_str or "")
         mode = self.mode(umo)
         if mode is None:

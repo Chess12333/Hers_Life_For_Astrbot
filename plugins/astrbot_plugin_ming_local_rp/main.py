@@ -1,4 +1,4 @@
-"""溟 · /rp 那一间改走本机不过滤模型
+"""/rp 那一间改走本机不过滤模型
 
 2026-11-21 01:4x 立。起因：01:14 她那一间被上游内容安全拦了
 （deepseek-v4.1-flash 与 mimo-v2.6-pro 都是 finish_reason=content_filter），AstrBot 这一层没拦。
@@ -31,6 +31,7 @@ from astrbot.api.event.filter import EventMessageType
 from astrbot.api.star import Context, Star
 # 2026-11-23：工作区不写死。换机器设环境变量 MING_WORKSPACE 即可；没设就退回作者本机那份。
 _MING_WS = os.environ.get("MING_WORKSPACE") or r"C:\dsh\hers_workplace"
+SELF_NAME = os.environ.get("MING_SELF_NAME", "助手")
 
 HOME = _MING_WS
 RP_STATE = os.path.join(HOME, "live", "roleplay-on.json")
@@ -127,7 +128,7 @@ def _post(payload: dict, timeout: float = 420.0) -> dict:
 
 def _clean(text: str) -> str:
     s = (text or "").strip()
-    s = re.sub(r"^(溟|深溟)[：:]\s*", "", s)
+    s = re.sub(r"^(?:%s)[：:]\s*" % re.escape(SELF_NAME), "", s)
     s = s.replace("\r\n", "\n")
     return s.strip()
 

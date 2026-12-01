@@ -1,6 +1,6 @@
-"""溟·学群话（astrbot_plugin_ming_learn）
+"""学群话（astrbot_plugin_ming_learn）
 
-2026-11-15 12:3x 立。来源是别人写的 `astrbot_plugin_self_learning`（NickMo/EterUltimate，
+来源是别人写的 `astrbot_plugin_self_learning`（NickMo/EterUltimate，
 4.9.5，353 个 py 文件 10 万行），只抄了它的**一套算法**，没抄它任何一行代码：
 
   A/B 对话对 → 权重 → 二次衰减 → 上限淘汰
@@ -214,7 +214,7 @@ def _write_md(gid: str, items: list[dict]) -> None:
         f.write("\n".join(lines) + "\n")
 
 
-@register("astrbot_plugin_ming_learn", "溟",
+@register("astrbot_plugin_ming_learn", "Hers Life",
           "学群话：相邻两条不同人的真人消息算一对，数次数+二次衰减；不调模型、不碰人设",
           "0.1.0")
 class MingLearn(Star):
